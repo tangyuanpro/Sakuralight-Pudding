@@ -1,5 +1,7 @@
 # Sakuralight-Pudding
 
+English | [简体中文](README.zh-CN.md)
+
 Standalone flagship Pongo2 blog theme for **[PuddingCMS](https://github.com/<your-username>/PuddingCMS)**, maintained in a separate repository under the **GNU General Public License v3.0 (GPL-3.0)**.
 
 ## Features
@@ -19,7 +21,7 @@ Standalone flagship Pongo2 blog theme for **[PuddingCMS](https://github.com/<you
 Clone this repository into your PuddingCMS `themes/` directory:
 
 ```bash
-git clone https://github.com/<your-username>/Sakuralight-Pudding.git themes/sakuralight-pudding
+git clone https://github.com/tangyuanpro/Sakuralight-Pudding.git themes/sakuralight-pudding
 ```
 
 Then open **PuddingCMS Admin → Themes** and activate **Sakuralight-Pudding**.
@@ -43,6 +45,15 @@ Gracefully degrades when any plugin is disabled:
 - `friend-links` — link count capsule and 360° avatar-spin directory (`/pages/links`).
 - `shortcodes` — `[callout]`, `[spoiler]`, `[collapse]`, `[link-card]`, `[bili]`, `[music]`.
 - `bangumi-media` & `ai-summary` — supported via locked `plugin_data(...)` contracts.
+
+## Credits & Inspiration
+
+The visual design, layout language, and interactive experience of **Sakuralight-Pudding** are inspired by the following open-source WordPress themes:
+
+- **[Sakurairo](https://github.com/mirai-mamori/Sakurairo)** by Fuukei — visual aesthetic, hero presentation, navigation layout, card rhythm, and personalization drawer inspiration.
+- **[Sakura](https://github.com/mashirozx/Sakura)** by Mashiro — classic alternating post card and anime-inspired blog design lineage.
+
+`Sakuralight-Pudding` is an independent clean-room implementation built from scratch for PuddingCMS using Pongo2 templates, modern CSS, and zero-dependency Vanilla JavaScript, and is distributed under **GNU GPL-3.0**.
 
 ## Documentation
 
