@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block page_type %}links{% endblock %}
+{% block title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ t("links.title", "Friend Links") }}{% endif %} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ t("links.title", "Friend Links") }}{% endif %} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{% if page_item %}{{ page_item.Title }}{% else %}{{ t("links.title", "Friend Links") }}{% endif %}</h1>
+  {% if page_item and page_item.Meta.subtitle %}<p class="entry-subtitle">{{ page_item.Meta.subtitle }}</p>{% endif %}
+</header>
+
+<div class="page-wrap wide">
+  {% if page_item and page_item.ContentHTML %}
+  <div class="page-intro entry-content">{{ render_content(page_item.ContentHTML) }}</div>
+  {% endif %}
+
+  {% if plugin_active("friend-links") %}
+    {% with groups=plugin_data("links.groups") %}
+      {% if groups %}
+        {% for grp in groups %}
+        <section class="links-group">
+          <h2 class="section-heading"><span>{{ grp.group }}</span></h2>
+          <div class="links-grid">
+            {% for item in grp.items %}
+            <a class="link-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+              {% if item.avatar %}
+              <img class="link-avatar no-dim" src="{{ item.avatar }}" alt="{{ item.name }}" loading="lazy" decoding="async" />
+              {% else %}
+              <div class="link-avatar avatar-fallback" aria-hidden="true">{{ item.name|slice:":1" }}</div>
+              {% endif %}
+              <div class="link-info">
+                <strong class="link-name">{{ item.name }}</strong>
+                <span class="link-desc">{{ item.description }}</span>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+      {% else %}
+      <div class="empty-card"><p>{{ t("links.empty", "No friend links added yet.") }}</p></div>
+      {% endif %}
+    {% endwith %}
+  {% else %}
+  <div class="empty-card"><p>{{ t("links.empty", "Enable the friend-links plugin to show links.") }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

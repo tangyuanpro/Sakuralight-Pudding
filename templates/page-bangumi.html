@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block page_type %}bangumi{% endblock %}
+{% block title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ t("bangumi.title", "Bangumi") }}{% endif %} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ t("bangumi.title", "Bangumi") }}{% endif %} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{% if page_item %}{{ page_item.Title }}{% else %}{{ t("bangumi.title", "Bangumi") }}{% endif %}</h1>
+  {% if page_item and page_item.Meta.subtitle %}<p class="entry-subtitle">{{ page_item.Meta.subtitle }}</p>{% endif %}
+</header>
+
+<div class="page-wrap wide">
+  {% if page_item and page_item.ContentHTML %}
+  <div class="page-intro entry-content">{{ render_content(page_item.ContentHTML) }}</div>
+  {% endif %}
+
+  {% if plugin_active("bangumi-media") %}
+    {% with watching=plugin_data("bangumi.list", "watching") watched=plugin_data("bangumi.list", "watched") wish=plugin_data("bangumi.list", "wish") %}
+    {% if watching or watched or wish %}
+    <div class="bgm-tabs" role="tablist">
+      <button type="button" class="bgm-tab is-active" data-bgm-filter="all">{{ t("bangumi.all", "All") }}</button>
+      <button type="button" class="bgm-tab" data-bgm-filter="watching">{{ t("bangumi.watching", "Watching") }}</button>
+      <button type="button" class="bgm-tab" data-bgm-filter="watched">{{ t("bangumi.watched", "Watched") }}</button>
+      <button type="button" class="bgm-tab" data-bgm-filter="wish">{{ t("bangumi.wish", "Wish") }}</button>
+    </div>
+
+    <div class="bgm-grid" id="sl-bgm-grid">
+      {% for item in watching %}
+      <a class="bgm-card" data-status="watching" href="{{ item.url|default:"#" }}" target="_blank" rel="noopener noreferrer">
+        {% if item.cover %}<img src="{{ item.cover }}" alt="{{ item.title }}" loading="lazy" decoding="async" />{% else %}<div class="cover-placeholder"></div>{% endif %}
+        <div class="bgm-meta">
+          <strong>{{ item.title }}</strong>
+          <div class="bgm-progress" data-progress="{{ item.progress|default:0 }}" data-total="{{ item.total|default:0 }}">
+            <div class="bgm-bar"><span></span></div>
+            <small>{{ item.progress|default:0 }}{% if item.total %} / {{ item.total }}{% endif %}</small>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+      {% for item in watched %}
+      <a class="bgm-card" data-status="watched" href="{{ item.url|default:"#" }}" target="_blank" rel="noopener noreferrer">
+        {% if item.cover %}<img src="{{ item.cover }}" alt="{{ item.title }}" loading="lazy" decoding="async" />{% else %}<div class="cover-placeholder"></div>{% endif %}
+        <div class="bgm-meta">
+          <strong>{{ item.title }}</strong>
+          <div class="bgm-progress" data-progress="{{ item.progress|default:0 }}" data-total="{{ item.total|default:0 }}">
+            <div class="bgm-bar"><span></span></div>
+            <small>{{ item.progress|default:0 }}{% if item.total %} / {{ item.total }}{% endif %}</small>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+      {% for item in wish %}
+      <a class="bgm-card" data-status="wish" href="{{ item.url|default:"#" }}" target="_blank" rel="noopener noreferrer">
+        {% if item.cover %}<img src="{{ item.cover }}" alt="{{ item.title }}" loading="lazy" decoding="async" />{% else %}<div class="cover-placeholder"></div>{% endif %}
+        <div class="bgm-meta">
+          <strong>{{ item.title }}</strong>
+          <div class="bgm-progress" data-progress="{{ item.progress|default:0 }}" data-total="{{ item.total|default:0 }}">
+            <div class="bgm-bar"><span></span></div>
+            <small>{{ item.progress|default:0 }}{% if item.total %} / {{ item.total }}{% endif %}</small>
+          </div>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-card"><p>{{ t("bangumi.empty", "Enable the bangumi-media plugin to show your watching list.") }}</p></div>
+    {% endif %}
+    {% endwith %}
+  {% else %}
+  <div class="empty-card"><p>{{ t("bangumi.empty", "Enable the bangumi-media plugin to show your watching list.") }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block page_type %}memoir-archive{% endblock %}
+{% block title %}{{ archive_title|default:t("memoir.title", "Memoirs") }} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{{ archive_title|default:t("memoir.title", "Memoirs") }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{{ archive_title|default:t("memoir.title", "Memoirs") }}</h1>
+  {% if archive_subtitle %}<p class="entry-subtitle">{{ archive_subtitle }}</p>{% endif %}
+</header>
+
+<div class="page-wrap">
+  {% if posts %}
+  <div class="memoir-stream">
+    {% for post in posts %}
+    <article class="memoir-item">
+      <div class="memoir-side">
+        {% if post.Author and post.Author.AvatarURL %}
+        <img class="memoir-avatar no-dim" src="{{ post.Author.AvatarURL }}" alt="{{ post.Author.DisplayName|default:post.Author.Username }}" loading="lazy" />
+        {% elif theme_opt("hero_avatar", "") %}
+        <img class="memoir-avatar no-dim" src="{{ theme_opt("hero_avatar", "") }}" alt="{{ site.title }}" loading="lazy" />
+        {% else %}
+        <div class="memoir-avatar avatar-fallback" aria-hidden="true">{{ site.title|slice:":1" }}</div>
+        {% endif %}
+      </div>
+      <div class="memoir-bubble">
+        <div class="memoir-head">
+          <time>{% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02 15:04") }}{% else %}{{ post.CreatedAt.Format("2006-01-02 15:04") }}{% endif %}</time>
+          {% if post.Meta.mood %}<span class="mood-pill">{{ post.Meta.mood }}</span>{% endif %}
+          {% if post.Meta.location %}<span class="memoir-loc">{{ post.Meta.location }}</span>{% endif %}
+        </div>
+        <h2 class="memoir-title"><a href="/content/memoir/{{ post.Slug }}" data-pjax="true">{{ post.Title }}</a></h2>
+        <div class="memoir-body entry-content">{{ render_content(post.ContentHTML) }}</div>
+        {% if post.CoverURL %}
+        <div class="memoir-cover"><img src="{{ post.CoverURL }}" alt="{{ post.Title }}" loading="lazy" decoding="async" /></div>
+        {% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-card"><p>{{ t("memoir.empty", "No memoirs have been shared yet.") }}</p></div>
+  {% endif %}
+</div>
+{% endblock %}

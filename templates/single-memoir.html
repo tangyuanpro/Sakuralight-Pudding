@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block page_type %}memoir-single{% endblock %}
+{% block title %}{{ post.Title }} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{{ post.Title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+  <article class="memoir-single-card">
+    <a class="back-pill" href="/c/memoir" data-pjax="true"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>{{ t("memoir.back", "All Memoirs") }}</a>
+    <header class="memoir-single-head">
+      <h1 class="entry-title">{{ post.Title }}</h1>
+      <div class="sl-post-meta">
+        <time>{% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02 15:04") }}{% else %}{{ post.CreatedAt.Format("2006-01-02 15:04") }}{% endif %}</time>
+        {% if post.Meta.mood %}<span class="mood-pill">{{ post.Meta.mood }}</span>{% endif %}
+        {% if post.Meta.location %}<span class="memoir-loc">{{ post.Meta.location }}</span>{% endif %}
+      </div>
+    </header>
+    {% if post.CoverURL %}
+    <div class="memoir-cover"><img src="{{ post.CoverURL }}" alt="{{ post.Title }}" loading="eager" decoding="async" /></div>
+    {% endif %}
+    <div class="entry-content">
+      {{ render_content(post.ContentHTML) }}
+    </div>
+    <div class="slot-zone">{{ slot("post_after") }}</div>
+  </article>
+</div>
+{% endblock %}

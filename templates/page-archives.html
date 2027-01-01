@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block page_type %}archives{% endblock %}
+{% block title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ archive_title|default:t("archive.title", "Archives") }}{% endif %} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{% if page_item %}{{ page_item.Title }}{% else %}{{ archive_title|default:t("archive.title", "Archives") }}{% endif %} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{% if page_item %}{{ page_item.Title }}{% else %}{{ archive_title|default:t("archive.title", "Archives") }}{% endif %}</h1>
+  <p class="entry-subtitle">{% if page_item and page_item.Meta.subtitle %}{{ page_item.Meta.subtitle }}{% else %}{{ t("archive.subtitle", "A chronological timeline of published stories") }}{% endif %}</p>
+</header>
+
+<div class="page-wrap">
+  {% if archive_groups %}
+  <div class="archive-toolbar">
+    <button type="button" class="back-pill" id="sl-archive-toggle-all">{{ t("archive.toggle_all", "Expand / Collapse All") }}</button>
+  </div>
+  {% endif %}
+  <section class="archive-timeline">
+    {% for group in archive_groups %}
+    <div class="archive-node{% if forloop.Counter <= 3 %} is-open{% endif %}">
+      <button type="button" class="archive-toggle" aria-expanded="{% if forloop.Counter <= 3 %}true{% else %}false{% endif %}">
+        <span class="node-dot"></span>
+        <span class="node-ym">{{ group.YearMonth }}</span>
+        <span class="node-count">{{ group.Items|length }} {{ t("archive.posts_unit", "posts") }}</span>
+        <svg class="node-caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <ul class="archive-items">
+        {% for item in group.Items %}
+        <li>
+          <time>{% if item.PublishedAt %}{{ item.PublishedAt.Format("01-02") }}{% else %}{{ item.CreatedAt.Format("01-02") }}{% endif %}</time>
+          <a href="/posts/{{ item.Slug }}" data-pjax="true">{{ item.Title }}</a>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% empty %}
+    <div class="empty-card"><p>{{ t("archive.empty", "No matching content found.") }}</p></div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

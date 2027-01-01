@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block body_class %}is-hero-page{% endblock %}
+{% block header_class %}{% endblock %}
+{% block page_type %}home{% endblock %}
+{% block title %}{{ site.title }}{% if site.description %} — {{ site.description }}{% endif %}{% endblock %}
+{% block pjax_title %}{{ site.title }}{% if site.description %} — {{ site.description }}{% endif %}{% endblock %}
+
+{% block content %}
+<section class="sl-hero" data-hero-style="{{ theme_opt("hero_style", "image") }}" data-filter="{{ theme_opt("hero_filter", "dot") }}">
+  <div class="hero-media" id="sl-hero-media">
+    {% if theme_opt("hero_style", "image") == "video" and theme_opt("hero_video_url", "") %}
+    <video id="sl-hero-video" class="hero-video" src="{{ theme_opt("hero_video_url", "") }}"{% if theme_opt("hero_bg_image", "") %} poster="{{ theme_opt("hero_bg_image", "") }}"{% endif %} autoplay muted loop playsinline></video>
+    {% elif theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "") %}
+    <div class="hero-bg" id="sl-hero-bg" data-random-api="{{ theme_opt("hero_random_api", "") }}" style="background-image:url('{{ theme_opt("hero_random_api", "") }}')"></div>
+    {% elif theme_opt("hero_bg_image", "") %}
+    <div class="hero-bg" style="background-image:url('{{ theme_opt("hero_bg_image", "") }}')"></div>
+    {% else %}
+    <div class="hero-bg hero-fallback"></div>
+    {% endif %}
+  </div>
+  <div class="hero-overlay"></div>
+
+  <div class="sl-hero-center">
+    {% if theme_opt("hero_center_mode", "avatar") == "avatar" %}
+    <div class="header-avatar-wrap">
+      {% if theme_opt("hero_avatar", "") %}
+      <img class="header-avatar no-dim" src="{{ theme_opt("hero_avatar", "") }}" alt="{{ theme_opt("hero_title", site.title) }}" />
+      {% else %}
+      <div class="header-avatar avatar-fallback" aria-hidden="true">{{ site.title|slice:":1" }}</div>
+      {% endif %}
+    </div>
+    {% else %}
+    <h1 class="center-text">{{ theme_opt("hero_title", site.title) }}</h1>
+    {% endif %}
+
+    <div class="sl-hero-quote">
+      <p class="hero-subtitle"><span id="sl-typed" data-text="{{ theme_opt("hero_subtitle", site.description) }}">{{ theme_opt("hero_subtitle", site.description) }}</span>{% if theme_opt("hero_typed", true) %}<span class="typed-cursor" aria-hidden="true"></span>{% endif %}</p>
+    </div>
+
+    {% if theme_opt("social_links") or (theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "")) %}
+    <div class="sl-hero-social">
+      {% if theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "") %}
+      <button type="button" class="social-tile" id="sl-prev-cover" aria-label="{{ t("hero.next_cover", "Next cover") }}" title="{{ t("hero.next_cover", "Next cover") }}"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+      {% endif %}
+      {% for s in theme_opt("social_links") %}
+      <a class="social-tile" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}" title="{{ s.label }}">
+        {% if s.icon == "github" %}<svg viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2m12 4v-3.5a3 3 0 0 0-.8-2.3c2.8-.3 5.8-1.4 5.8-6.2a4.8 4.8 0 0 0-1.3-3.4 4.5 4.5 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.7 5.6 3 5.6 3a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4.2 9.7c0 4.8 3 5.9 5.8 6.2a3 3 0 0 0-.8 2.3V22"/></svg>
+        {% elif s.icon == "x" or s.icon == "twitter" %}<svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+        {% elif s.icon == "mail" %}<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+        {% elif s.icon == "rss" %}<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
+        {% elif s.icon == "telegram" %}<svg viewBox="0 0 24 24"><path d="M22 3L2 11l7 3 3 7 10-18zM9 14l13-11"/></svg>
+        {% elif s.icon == "bili" %}<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l3 4M16 3l-3 4M9 12v2M15 12v2"/></svg>
+        {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{% endif %}
+      </a>
+      {% endfor %}
+      {% if theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "") %}
+      <button type="button" class="social-tile" id="sl-next-cover" aria-label="{{ t("hero.next_cover", "Next cover") }}" title="{{ t("hero.next_cover", "Next cover") }}"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  {% if theme_opt("hero_style", "image") == "video" and theme_opt("hero_video_url", "") %}
+  <div class="hero-media-ctrl">
+    <button type="button" class="hero-ctrl-btn" id="sl-video-toggle" aria-label="{{ t("hero.video_toggle", "Play/Pause") }}">
+      <svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12"/></svg>
+    </button>
+    <button type="button" class="hero-ctrl-btn" id="sl-video-mute" aria-label="{{ t("hero.video_mute", "Mute") }}">
+      <svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM16 9l5 6M21 9l-5 6"/></svg>
+    </button>
+  </div>
+  {% endif %}
+
+  <button type="button" class="sl-scroll-down" id="sl-scroll-down" aria-label="{{ t("hero.scroll_down", "Scroll down") }}">
+    <svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
+  </button>
+
+  {% if theme_opt("hero_wave", false) %}
+  <div class="sl-wave" aria-hidden="true">
+    <div class="wave-layer wave-back">
+      <svg viewBox="0 0 1440 84" preserveAspectRatio="none"><path d="M0,48 C210,12 430,82 690,42 C960,4 1190,78 1440,48 L1440,84 L0,84 Z"/><path transform="translate(1440 0)" d="M0,48 C210,12 430,82 690,42 C960,4 1190,78 1440,48 L1440,84 L0,84 Z"/></svg>
+    </div>
+    <div class="wave-layer wave-front">
+      <svg viewBox="0 0 1440 84" preserveAspectRatio="none"><path d="M0,56 C180,82 390,14 660,50 C920,84 1180,18 1440,56 L1440,84 L0,84 Z"/><path transform="translate(1440 0)" d="M0,56 C180,82 390,14 660,50 C920,84 1180,18 1440,56 L1440,84 L0,84 Z"/></svg>
+    </div>
+  </div>
+  {% endif %}
+</section>
+
+<div id="content" class="site-content home-wrap">
+  {% if theme_opt("show_stat_capsules", true) or theme_opt("featured_cards") %}
+  <section class="sl-showcase">
+    <h1 class="sl-section-title">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+      <span>{{ theme_opt("featured_title", t("home.display", "Display")) }}</span>
+    </h1>
+
+    {% if theme_opt("show_stat_capsules", true) %}
+    {% with st=site_stats() %}
+    <div class="sl-stat-pills">
+      {% if plugin_active("memoir") %}
+        {% with memoirs=plugin_data("memoir.recent", 1) %}
+          {% if memoirs %}
+            {% for m in memoirs %}
+            <a class="stat-capsule is-notice" href="/content/memoir/{{ m.slug }}" data-pjax="true">
+              <svg viewBox="0 0 24 24"><path d="M3 11l14-6v14L3 13v-2zM17 9a3 3 0 0 1 0 6"/></svg>
+              <span class="cap-text"><small>{{ m.title }}</small><strong>{% if m.excerpt %}{{ m.excerpt|slice:":20" }}{% else %}{{ t("memoir.title", "Memoirs") }}{% endif %}</strong></span>
+            </a>
+            {% endfor %}
+          {% else %}
+            <div class="stat-capsule is-notice"><svg viewBox="0 0 24 24"><path d="M3 11l14-6v14L3 13v-2zM17 9a3 3 0 0 1 0 6"/></svg><span class="cap-text"><small>{{ t("home.notice_empty", "No announcements") }}</small><strong>{% if theme_opt("notice_text", "") %}{{ theme_opt("notice_text", "") }}{% else %}—{% endif %}</strong></span></div>
+          {% endif %}
+        {% endwith %}
+      {% else %}
+        <div class="stat-capsule is-notice"><svg viewBox="0 0 24 24"><path d="M3 11l14-6v14L3 13v-2zM17 9a3 3 0 0 1 0 6"/></svg><span class="cap-text"><small>{{ t("home.notice_empty", "No announcements") }}</small><strong>{% if theme_opt("notice_text", "") %}{{ theme_opt("notice_text", "") }}{% else %}—{% endif %}</strong></span></div>
+      {% endif %}
+
+      <div class="stat-capsule medal-gold">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 3l3 5 3-5"/></svg>
+        <span class="cap-text"><small>{{ t("home.stat_days_title", "Running") }}</small><strong id="sl-stat-days">— {{ t("home.stat_days_unit", "days") }}</strong></span>
+      </div>
+
+      <div class="stat-capsule medal-silver">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M9 3l3 5 3-5"/></svg>
+        <span class="cap-text"><small>{{ t("home.stat_words_title", "Words") }}</small><strong>{{ st.words|default:0 }} {{ t("home.stat_words_unit", "chars") }}</strong></span>
+      </div>
+
+      <a class="stat-capsule" href="/archives" data-pjax="true">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        <span class="cap-text"><small>{{ t("home.stat_posts_title", "Posts") }}</small><strong>{{ st.posts|default:0 }} {{ t("home.stat_posts_unit", "items") }}</strong></span>
+      </a>
+
+      {% if plugin_active("friend-links") %}
+        {% with lgs=plugin_data("links.groups") %}
+          {% if lgs %}
+          <a class="stat-capsule medal-bronze" href="/pages/links" data-pjax="true">
+            <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>
+            <span class="cap-text"><small>{{ t("home.stat_links_title", "Links") }}</small><strong>{{ lgs|length }} {{ t("home.stat_links_unit", "groups") }}</strong></span>
+          </a>
+          {% endif %}
+        {% endwith %}
+      {% endif %}
+
+      {% if st.last_published %}
+      <div class="stat-capsule">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="cap-text"><small>{{ t("home.stat_updated_title", "Last Update") }}</small><strong id="sl-stat-updated" data-iso="{{ st.last_published }}">{{ st.last_published|slice:":10" }}</strong></span>
+      </div>
+      {% endif %}
+    </div>
+    {% endwith %}
+    {% endif %}
+
+    {% if theme_opt("featured_cards") %}
+    <div class="sl-bento-grid">
+      {% for card in theme_opt("featured_cards") %}
+      <a class="sl-bento-card" href="{{ card.url|default:"/" }}"{% if card.url %} data-pjax="true"{% endif %}>
+        {% if card.image %}<img class="bento-bg" src="{{ card.image }}" alt="{{ card.title }}" loading="lazy" decoding="async" />{% endif %}
+        <div class="bento-inner">
+          <strong class="bento-title">{{ card.title }}</strong>
+          {% if card.subtitle %}<span class="bento-sub">{{ card.subtitle }}</span>{% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section class="discovery-section">
+    <h1 class="sl-section-title">
+      <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
+      <span>{{ t("home.article", "Article") }}</span>
+    </h1>
+
+    {% if posts %}
+    <div class="sl-post-list" id="sl-post-list" data-layout="{{ theme_opt("card_layout", "v3") }}">
+      {% for post in posts %}
+      <article class="sl-post-card is-revealed">
+        <a class="sl-post-media" href="/posts/{{ post.Slug }}" data-pjax="true" aria-label="{{ post.Title }}">
+          {% if post.CoverURL %}
+          <img src="{{ post.CoverURL }}" alt="{{ post.Title }}" loading="lazy" decoding="async" />
+          {% else %}
+          <div class="cover-placeholder"><svg viewBox="0 0 24 24"><path d="M12 2c1.8 2.2 2.4 4.9 1.6 7.2 2.3-1 5-.6 7.2 1.2-2 2.1-4.7 2.9-7.1 2.2 1.2 2.2 1.1 4.9-.5 7.4-2.2-1.7-3.3-4.3-2.9-6.8-2 1.5-4.7 1.8-7.3.6 1.3-2.5 3.6-4 6.1-4-1.8-1.8-2.6-4.4-1.7-7.1 2.6.9 4.5 2.9 5 5.4" fill="currentColor" stroke="none"/></svg></div>
+          {% endif %}
+        </a>
+        <div class="post-date">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>{{ t("home.published_on", "Published") }} {% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02") }}{% else %}{{ post.CreatedAt.Format("2006-01-02") }}{% endif %}</span>
+          {% if post.Pinned %}<span class="pin-badge">{{ t("home.pinned", "Pinned") }}</span>{% endif %}
+        </div>
+        <div class="post-meta-pills">
+          {% if plugin_active("post-engagement") %}
+            {% with st=plugin_data("engagement.stats", post.ID) %}
+              {% if st %}
+              <span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>{{ st.views }} {{ t("home.views", "views") }}</span>
+              {% endif %}
+            {% endwith %}
+          {% endif %}
+          {% if plugin_active("comments") %}
+            <span class="meta-pill"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>{{ plugin_data("comments.count", post.ID)|default:0 }}</span>
+          {% endif %}
+          {% for term in post.Terms %}
+          <a class="meta-pill meta-term" href="{{ term_url(term) }}" data-pjax="true">{{ term.Name }}</a>
+          {% endfor %}
+        </div>
+        <div class="sl-post-body">
+          <h3 class="sl-post-title"><a href="/posts/{{ post.Slug }}" data-pjax="true">{{ post.Title }}</a></h3>
+          {% if theme_opt("show_excerpt", true) and post.Excerpt %}
+          <p class="sl-post-excerpt"><span class="excerpt-badge">{{ t("home.excerpt_badge", "Excerpt") }}</span>{{ post.Excerpt }}</p>
+          {% endif %}
+          <a class="post-more-dots" href="/posts/{{ post.Slug }}" data-pjax="true" aria-label="{{ post.Title }}"><span></span><span></span><span></span></a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    {% if total_pages > page %}
+    <div class="pagination-wrap">
+      <button type="button" class="pagination-more" id="sl-load-more" data-next-page="{{ page + 1 }}" data-total-pages="{{ total_pages }}" data-page-size="{{ page_size|default:10 }}">
+        <svg class="spin-ico" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9"/></svg>
+        <span class="more-label">{{ t("home.older_posts", "Older Posts") }}</span>
+      </button>
+      <noscript><a class="pagination-more" href="/?page={{ page + 1 }}">{{ t("home.older_posts", "Older Posts") }}</a></noscript>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-card">
+      <h3>{{ t("home.empty_title", "No posts published yet") }}</h3>
+      <p>{{ t("home.empty_desc", "Head to the Admin Dashboard to write your first post.") }}</p>
+    </div>
+    {% endif %}
+  </section>
+
+  <div class="home-slot-zone">{{ slot("sidebar_end") }}</div>
+</div>
+{% endblock %}

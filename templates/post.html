@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+
+{% block body_class %}{% if post.CoverURL %}is-hero-page{% endif %}{% endblock %}
+{% block header_class %}{% if not post.CoverURL %}is-scrolled{% endif %}{% endblock %}
+{% block page_type %}post{% endblock %}
+{% block title %}{{ post.Title }} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{{ post.Title }} — {{ site.title }}{% endblock %}
+{% block pjax_nav_title %}{{ post.Title }}{% endblock %}
+{% block nav_article_title %}{{ post.Title }}{% endblock %}
+
+{% block content %}
+{% if post.CoverURL %}
+<header class="sl-cover-banner sl-single-banner">
+  <div class="sl-cover-media"><img src="{{ post.CoverURL }}" alt="{{ post.Title }}" loading="eager" decoding="async" /></div>
+  <div class="sl-cover-header sl-single-header">
+    <h1 class="entry-title">{{ post.Title }}</h1>
+    {% if post.Meta.subtitle %}<p class="entry-subtitle">{{ post.Meta.subtitle }}</p>{% endif %}
+    <div class="sl-post-meta has-splitter">
+      {% if post.Author %}
+      <span class="census-author">
+        {% if post.Author.AvatarURL %}<img class="no-dim" src="{{ post.Author.AvatarURL }}" alt="{{ post.Author.DisplayName|default:post.Author.Username }}" />{% elif theme_opt("hero_avatar", "") %}<img class="no-dim" src="{{ theme_opt("hero_avatar", "") }}" alt="{{ post.Author.DisplayName|default:post.Author.Username }}" />{% endif %}
+        {{ post.Author.DisplayName|default:post.Author.Username }}
+      </span>
+      {% endif %}
+      <span>{% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02") }}{% else %}{{ post.CreatedAt.Format("2006-01-02") }}{% endif %}</span>
+      {% if reading_minutes %}<span>{{ reading_minutes }} {{ t("post.read_time", "min read") }}</span>{% endif %}
+      {% if word_count %}<span>{{ word_count }} {{ t("post.words", "words") }}</span>{% endif %}
+      {% if plugin_active("post-engagement") %}
+        {% with st=plugin_data("engagement.stats", post.ID) %}
+          {% if st %}<span>{{ st.views }} {{ t("home.views", "views") }}</span>{% endif %}
+        {% endwith %}
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% else %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{{ post.Title }}</h1>
+  {% if post.Meta.subtitle %}<p class="entry-subtitle">{{ post.Meta.subtitle }}</p>{% endif %}
+  <div class="sl-post-meta has-splitter">
+    {% if post.Author %}<span>{{ post.Author.DisplayName|default:post.Author.Username }}</span>{% endif %}
+    <span>{% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02") }}{% else %}{{ post.CreatedAt.Format("2006-01-02") }}{% endif %}</span>
+    {% if reading_minutes %}<span>{{ reading_minutes }} {{ t("post.read_time", "min read") }}</span>{% endif %}
+    {% if word_count %}<span>{{ word_count }} {{ t("post.words", "words") }}</span>{% endif %}
+    {% if plugin_active("post-engagement") %}
+      {% with st=plugin_data("engagement.stats", post.ID) %}
+        {% if st %}<span>{{ st.views }} {{ t("home.views", "views") }}</span>{% endif %}
+      {% endwith %}
+    {% endif %}
+  </div>
+</header>
+{% endif %}
+
+<div class="post-stage{% if toc and post.Meta.show_toc != false and theme_opt("show_toc_default", true) %} has-toc{% endif %}">
+  <article class="post-article{% if plugin_active("post-engagement") %} has-theme-like{% endif %}">
+    <div class="slot-zone">{{ slot("post_before") }}</div>
+
+    {% with ai=plugin_data("ai_summary.get", post.ID) %}
+      {% if ai and ai.summary %}
+      <aside class="ai-summary-card">
+        <div class="ai-summary-head">
+          <span><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z"/></svg>{{ t("post.ai_summary", "AI Summary") }}</span>
+          {% if ai.model %}<span class="ai-model">{{ ai.model }}</span>{% endif %}
+        </div>
+        <p>{{ ai.summary }}</p>
+      </aside>
+      {% endif %}
+    {% endwith %}
+
+    {% if toc and post.Meta.show_toc != false and theme_opt("show_toc_default", true) %}
+    <details class="toc-mobile">
+      <summary>{{ t("post.toc", "Contents") }}</summary>
+      <ul class="toc-list">
+        {% for h in toc %}
+        <li class="toc-lv-{{ h.Level }}"><a href="#{{ h.ID }}">{{ h.Text }}</a></li>
+        {% endfor %}
+      </ul>
+    </details>
+    {% endif %}
+
+    <div class="entry-content">
+      {{ render_content(post.ContentHTML) }}
+    </div>
+
+    {% if plugin_active("post-engagement") or (theme_opt("donate_enabled", false) and (theme_opt("donate_alipay_qr", "") or theme_opt("donate_wechat_qr", ""))) %}
+    <div class="post-actions">
+      {% if plugin_active("post-engagement") %}
+      {% with st=plugin_data("engagement.stats", post.ID) %}
+      <button type="button" class="action-circle" id="sl-like-btn" data-content-id="{{ post.ID }}" aria-label="{{ t("post.like", "Like") }}">
+        <svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
+        <span class="action-count" id="sl-like-count">{% if st %}{{ st.likes }}{% else %}0{% endif %}</span>
+      </button>
+      {% endwith %}
+      {% endif %}
+
+      {% if theme_opt("donate_enabled", false) and (theme_opt("donate_alipay_qr", "") or theme_opt("donate_wechat_qr", "")) %}
+      <div class="donate-wrap">
+        <button type="button" class="action-circle" id="sl-donate-btn" aria-label="{{ t("post.donate", "Tip") }}" aria-expanded="false">
+          <svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </button>
+        <div class="donate-popover" id="sl-donate-pop" aria-hidden="true">
+          <strong>{{ t("post.donate_title", "Buy me a coffee") }}</strong>
+          <div class="donate-qrs">
+            {% if theme_opt("donate_alipay_qr", "") %}<figure><img class="no-dim" src="{{ theme_opt("donate_alipay_qr", "") }}" alt="{{ t("post.alipay", "Alipay") }}" /><figcaption>{{ t("post.alipay", "Alipay") }}</figcaption></figure>{% endif %}
+            {% if theme_opt("donate_wechat_qr", "") %}<figure><img class="no-dim" src="{{ theme_opt("donate_wechat_qr", "") }}" alt="{{ t("post.wechat", "WeChat") }}" /><figcaption>{{ t("post.wechat", "WeChat") }}</figcaption></figure>{% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if theme_opt("show_copyright", true) or post.Terms %}
+    <div class="post-meta-bar">
+      {% if theme_opt("show_copyright", true) %}
+      <span class="meta-bar-pill" title="{{ theme_opt("copyright_text", "CC BY-NC-SA 4.0") }}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a3.5 3.5 0 1 0 0 5"/></svg>
+        {{ theme_opt("copyright_text", "CC BY-NC-SA 4.0") }}
+      </span>
+      <span class="meta-bar-pill">
+        {% if post.Author and post.Author.AvatarURL %}<img class="no-dim pill-avatar" src="{{ post.Author.AvatarURL }}" alt="" />{% elif theme_opt("hero_avatar", "") %}<img class="no-dim pill-avatar" src="{{ theme_opt("hero_avatar", "") }}" alt="" />{% endif %}
+        {% if post.Author %}{{ post.Author.DisplayName|default:post.Author.Username }}{% else %}{{ site.title }}{% endif %}
+      </span>
+      <span class="meta-bar-pill">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+        {{ t("post.updated_on", "Updated") }} {% if post.PublishedAt %}{{ post.PublishedAt.Format("2006-01-02") }}{% else %}{{ post.CreatedAt.Format("2006-01-02") }}{% endif %}
+      </span>
+      {% endif %}
+      {% for term in post.Terms %}
+      <a class="meta-bar-pill is-link" href="{{ term_url(term) }}" data-pjax="true"># {{ term.Name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if prev_post or next_post %}
+    <nav class="sl-adjacent sl-adjacent-pair{% if not prev_post or not next_post %} single{% endif %}" aria-label="Adjacent posts">
+      {% if prev_post %}
+      <a class="sl-adjacent-card prev" href="/posts/{{ prev_post.Slug }}" data-pjax="true">
+        {% if prev_post.CoverURL %}<img src="{{ prev_post.CoverURL }}" alt="{{ prev_post.Title }}" loading="lazy" decoding="async" />{% else %}<div class="sq-fallback"></div>{% endif %}
+        <div class="sq-info"><span class="sq-label">{{ t("post.prev_label", "Previous Post") }}</span><strong>{{ prev_post.Title }}</strong></div>
+      </a>
+      {% endif %}
+      {% if next_post %}
+      <a class="sl-adjacent-card next" href="/posts/{{ next_post.Slug }}" data-pjax="true">
+        {% if next_post.CoverURL %}<img src="{{ next_post.CoverURL }}" alt="{{ next_post.Title }}" loading="lazy" decoding="async" />{% else %}<div class="sq-fallback"></div>{% endif %}
+        <div class="sq-info"><span class="sq-label">{{ t("post.next_label", "Next Post") }}</span><strong>{{ next_post.Title }}</strong></div>
+      </a>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    {% if plugin_active("comments") %}
+    <div class="sl-comments-wrap">
+      <button type="button" class="sl-comments-toggle" id="sl-comments-toggle" aria-expanded="false">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>
+        <span>{{ t("post.toggle_comments", "View Comments") }} - {{ plugin_data("comments.count", post.ID)|default:0 }}</span>
+      </button>
+      <div class="sl-comments-panel" id="sl-comments-panel">
+        <div class="slot-zone">{{ slot("post_after") }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="slot-zone">{{ slot("post_after") }}</div>
+    {% endif %}
+  </article>
+
+  {% if toc and post.Meta.show_toc != false and theme_opt("show_toc_default", true) %}
+  <aside class="sl-toc" aria-label="{{ t("post.toc", "Contents") }}">
+    <div class="toc-sticky">
+      <div class="toc-title">{{ t("post.toc", "Contents") }}</div>
+      <ul class="toc-list">
+        {% for h in toc %}
+        <li class="toc-lv-{{ h.Level }}"><a href="#{{ h.ID }}">{{ h.Text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </aside>
+  {% endif %}
+</div>
+{% endblock %}

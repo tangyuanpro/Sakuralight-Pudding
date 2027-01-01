@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block body_class %}{% if page_item.CoverURL %}is-hero-page{% endif %}{% endblock %}
+{% block header_class %}{% if not page_item.CoverURL %}is-scrolled{% endif %}{% endblock %}
+{% block page_type %}page{% endblock %}
+{% block title %}{{ page_item.Title }} — {{ site.title }}{% endblock %}
+{% block pjax_title %}{{ page_item.Title }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+{% if page_item.CoverURL %}
+<header class="sl-cover-banner compact">
+  <div class="sl-cover-media"><img src="{{ page_item.CoverURL }}" alt="{{ page_item.Title }}" loading="eager" decoding="async" /></div>
+  <div class="sl-cover-header">
+    <h1 class="entry-title">{{ page_item.Title }}</h1>
+    {% if page_item.Meta.subtitle %}<p class="entry-subtitle">{{ page_item.Meta.subtitle }}</p>{% endif %}
+  </div>
+</header>
+{% else %}
+<header class="plain-post-header">
+  <h1 class="entry-title">{{ page_item.Title }}</h1>
+  {% if page_item.Meta.subtitle %}<p class="entry-subtitle">{{ page_item.Meta.subtitle }}</p>{% endif %}
+</header>
+{% endif %}
+
+<div class="page-wrap">
+  <article class="post-article single-col">
+    <div class="entry-content">
+      {{ render_content(page_item.ContentHTML) }}
+    </div>
+    <div class="slot-zone">{{ slot("post_after") }}</div>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,402 @@
+id: sakuralight-pudding
+name: Sakuralight-Pudding
+version: 1.0.0
+description: Clean-room flagship blog theme inspired by Sakuralight aesthetics with 100vh animated wave hero, glassmorphic sticky header, alternating post cards, sticky TOC, floating skin drawer, sakura petals, PJAX navigation, and zero external icon CDNs.
+author: Ling Que
+supports_pjax: true
+dark_mode: true
+default_locale: zh-CN
+templates:
+  index: index.html
+  post: post.html
+  page: page.html
+  archive: archive.html
+  not_found: 404.html
+page_templates:
+  - id: archives
+    name: Archives Timeline
+    file: page-archives.html
+    description: Collapsible chronological archive timeline grouped by year and month.
+  - id: links
+    name: Friend Links
+    file: page-links.html
+    description: Grouped blogroll cards with 360° rotating avatars (requires friend-links plugin).
+  - id: bangumi
+    name: Bangumi & Media
+    file: page-bangumi.html
+    description: Poster grid with status tabs and progress bars (requires bangumi-media plugin).
+  - id: about
+    name: About Profile
+    file: page-about.html
+    description: Centered profile card with spinning avatar, social buttons, and Markdown body.
+content_meta_schema:
+  post:
+    - key: subtitle
+      label: Subtitle
+      type: text
+      description: Optional secondary tagline displayed beneath the article title.
+    - key: show_toc
+      label: Show Table of Contents
+      type: boolean
+      default: true
+  page:
+    - key: subtitle
+      label: Subtitle
+      type: text
+settings_schema:
+  # 1. Hero
+  - key: hero_center_mode
+    label: Hero Centerpiece Mode
+    type: select
+    group: Hero
+    default: "glitch"
+    options:
+      - label: Bold Title
+        value: "glitch"
+      - label: Spinning Avatar
+        value: "avatar"
+  - key: hero_title
+    label: Hero Title
+    type: text
+    group: Hero
+    default: "Sakuralight-Pudding"
+    description: Main heading shown in glitch mode and as the profile title on About.
+  - key: hero_subtitle
+    label: Hero Subtitle
+    type: textarea
+    group: Hero
+    default: "You got to put the past behind you before you can move on."
+  - key: hero_avatar
+    label: Hero / Profile Avatar URL
+    type: image
+    group: Hero
+    default: ""
+    description: Circular avatar shown when centerpiece mode is avatar (also used on About & Memoir pages).
+    depends_on:
+      key: hero_center_mode
+      value: "avatar"
+  - key: hero_cover_height
+    label: Hero Cover Height
+    type: select
+    group: Hero
+    default: "100vh"
+    options:
+      - label: Full Screen (100vh)
+        value: "100vh"
+      - label: Compact (72vh)
+        value: "72vh"
+  - key: hero_style
+    label: Hero Background Style
+    type: select
+    group: Hero
+    default: "image"
+    options:
+      - label: Single Image
+        value: "image"
+      - label: Random Image API
+        value: "random_api"
+      - label: Looping Video
+        value: "video"
+  - key: hero_bg_image
+    label: Hero Background Image URL
+    type: image
+    group: Hero
+    default: ""
+    depends_on:
+      key: hero_style
+      value: "image"
+  - key: hero_random_api
+    label: Random Cover API URL
+    type: text
+    group: Hero
+    default: ""
+    description: Image endpoint returning a random cover photo.
+    depends_on:
+      key: hero_style
+      value: "random_api"
+  - key: hero_video_url
+    label: Hero Video URL
+    type: text
+    group: Hero
+    default: ""
+    description: Direct MP4/WebM URL for muted looping background video.
+    depends_on:
+      key: hero_style
+      value: "video"
+  - key: hero_wave
+    label: Show Bottom SVG Waves
+    type: boolean
+    group: Hero
+    default: false
+    description: Disabled by default for a clean modern hero edge; enable to show dual-layer animated SVG waves.
+  - key: hero_typed
+    label: Typewriter Subtitle Effect
+    type: boolean
+    group: Hero
+    default: true
+  - key: hero_filter
+    label: Hero Overlay Filter
+    type: select
+    group: Hero
+    default: "dot"
+    options:
+      - label: None
+        value: "none"
+      - label: Dot Matrix
+        value: "dot"
+      - label: Fine Grid
+        value: "grid"
+      - label: Soft Dim
+        value: "dim"
+  - key: notice_text
+    label: Home Notice Text
+    type: text
+    group: Hero
+    default: ""
+    description: Fallback notice strip shown when the memoir plugin is disabled or empty.
+
+  # 2. Appearance
+  - key: locale
+    label: Theme Language
+    type: select
+    group: Appearance
+    default: "zh-CN"
+    options:
+      - label: 简体中文
+        value: "zh-CN"
+      - label: English
+        value: "en"
+      - label: 日本語
+        value: "ja"
+  - key: header_style
+    label: Header Style
+    type: select
+    group: Appearance
+    default: "capsule"
+    options:
+      - label: Floating Capsule
+        value: "capsule"
+      - label: Full-Width Glass Bar
+        value: "bar"
+  - key: brand_prefix
+    label: Brand Prefix Badge
+    type: text
+    group: Appearance
+    default: "Sakura"
+  - key: brand_connector
+    label: Brand Connector (e.g. の)
+    type: text
+    group: Appearance
+    default: ""
+  - key: brand_suffix
+    label: Brand Suffix Text
+    type: text
+    group: Appearance
+    default: "light"
+  - key: brand_ruby
+    label: Brand Ruby Subtitle
+    type: text
+    group: Appearance
+    default: ""
+  - key: accent_color
+    label: Accent Color
+    type: color
+    group: Appearance
+    default: "#FF6B9D"
+  - key: default_dark
+    label: Default Dark Mode
+    type: boolean
+    group: Appearance
+    default: false
+  - key: bg_pattern
+    label: Background Pattern
+    type: select
+    group: Appearance
+    default: "plain"
+    options:
+      - label: Plain
+        value: "plain"
+      - label: Dots
+        value: "dots"
+      - label: Grid
+        value: "grid"
+      - label: Warm Paper
+        value: "paper"
+  - key: fixed_bg_backdrop
+    label: Fixed Wallpaper Backdrop
+    type: boolean
+    group: Appearance
+    default: true
+    description: Keeps the hero wallpaper softly blurred behind frosted cards across all pages.
+  - key: card_layout
+    label: Home Article Card Layout
+    type: select
+    group: Appearance
+    default: "v3"
+    options:
+      - label: Sakuralight-Pudding Cover-Seam Cards
+        value: "v3"
+      - label: Classic 55/45 Alternating Cards
+        value: "classic"
+  - key: site_start_date
+    label: Site Launch Date (YYYY-MM-DD)
+    type: text
+    group: Appearance
+    default: "2025-01-01"
+    description: Powers the gold running-days medal capsule and footer uptime counter.
+  - key: sakura_petals
+    label: Falling Sakura Petals
+    type: boolean
+    group: Appearance
+    default: true
+  - key: card_radius
+    label: Card Corner Radius (px)
+    type: range
+    group: Appearance
+    min: 4
+    max: 24
+    step: 1
+    default: 12
+  - key: glass_blur
+    label: Glass Blur Radius (px)
+    type: range
+    group: Appearance
+    min: 0
+    max: 24
+    step: 1
+    default: 14
+  - key: custom_font_url
+    label: Custom Webfont CSS URL
+    type: text
+    group: Appearance
+    default: ""
+    description: Optional stylesheet URL (e.g. LXGW WenKai CDN). Loaded non-blocking.
+
+  # 3. Featured
+  - key: show_stat_capsules
+    label: Show Display Stat & Medal Capsules
+    type: boolean
+    group: Featured
+    default: true
+  - key: featured_title
+    label: Featured Section Title
+    type: text
+    group: Featured
+    default: "Display"
+  - key: featured_cards
+    label: Featured Cards
+    type: repeater
+    group: Featured
+    default: []
+    description: Up to 3 curated cards shown in the START:DASH!! showcase row.
+    item_fields:
+      - key: title
+        label: Title
+        type: text
+      - key: subtitle
+        label: Subtitle
+        type: text
+      - key: image
+        label: Cover Image URL
+        type: text
+      - key: url
+        label: Target URL
+        type: text
+  - key: show_excerpt
+    label: Show Post Excerpts
+    type: boolean
+    group: Featured
+    default: true
+
+  # 4. Post & Reading
+  - key: show_toc_default
+    label: Show TOC by Default
+    type: boolean
+    group: Post & Reading
+    default: true
+  - key: enable_code_mac_bar
+    label: macOS Code Block Header
+    type: boolean
+    group: Post & Reading
+    default: true
+  - key: enable_lightbox
+    label: Enable Image Lightbox
+    type: boolean
+    group: Post & Reading
+    default: true
+  - key: show_copyright
+    label: Show Copyright Card
+    type: boolean
+    group: Post & Reading
+    default: true
+  - key: copyright_text
+    label: License Label
+    type: text
+    group: Post & Reading
+    default: "CC BY-NC-SA 4.0"
+
+  # 5. Social & Donate
+  - key: social_links
+    label: Social Links
+    type: repeater
+    group: Social & Donate
+    default: []
+    description: Icons shown in the hero signature strip and About page.
+    item_fields:
+      - key: label
+        label: Label
+        type: text
+      - key: url
+        label: URL
+        type: text
+      - key: icon
+        label: Icon (github|x|mail|rss|bili|telegram|globe)
+        type: text
+  - key: donate_enabled
+    label: Enable Donate Button
+    type: boolean
+    group: Social & Donate
+    default: false
+  - key: donate_alipay_qr
+    label: Alipay QR Image
+    type: image
+    group: Social & Donate
+    default: ""
+    depends_on:
+      key: donate_enabled
+      value: true
+  - key: donate_wechat_qr
+    label: WeChat Pay QR Image
+    type: image
+    group: Social & Donate
+    default: ""
+    depends_on:
+      key: donate_enabled
+      value: true
+
+  # 6. Footer & Custom
+  - key: footer_text
+    label: Footer Text
+    type: text
+    group: Footer & Custom
+    default: "Crafted with Sakuralight-Pudding on PuddingCMS"
+  - key: icp_text
+    label: ICP / Footer Badge Text
+    type: text
+    group: Footer & Custom
+    default: ""
+  - key: show_sakura_spin
+    label: Show Spinning Sakura Emblem
+    type: boolean
+    group: Footer & Custom
+    default: true
+  - key: custom_css
+    label: Custom CSS
+    type: textarea
+    group: Footer & Custom
+    default: ""
+  - key: custom_js
+    label: Custom JS
+    type: textarea
+    group: Footer & Custom
+    default: ""

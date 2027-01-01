@@ -1,0 +1,187 @@
+{% if is_pjax %}<title>{% block pjax_title %}{{ site.title }}{% endblock %}</title><template id="sl-pjax-nav-title">{% block pjax_nav_title %}{% endblock %}</template>{% else %}<!DOCTYPE html>
+<html lang="{{ theme_opt("locale", "zh-CN") }}" data-theme="{% if theme_opt("default_dark", false) %}dark{% else %}light{% endif %}" data-font="sans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ site.title }}{% endblock %}</title>
+  <meta name="description" content="{{ site.description }}" />
+  <script>(function(){try{var d=document.documentElement,t=localStorage.getItem('sl:theme'),a=localStorage.getItem('sl:accent'),f=localStorage.getItem('sl:font');if(t==='dark'||t==='light')d.setAttribute('data-theme',t);if(a)d.style.setProperty('--sl-accent',a);if(f==='serif'||f==='sans')d.setAttribute('data-font',f);}catch(e){}})();</script>
+  {% if theme_opt("custom_font_url", "") %}<link rel="stylesheet" href="{{ theme_opt("custom_font_url", "") }}" media="print" onload="this.media='all'" />{% endif %}
+  <link rel="stylesheet" href="{{ asset("sakuralight-pudding.css") }}?v={{ theme.version }}" />
+  <style>:root{--sl-accent:{{ theme_opt("accent_color", "#FF6B9D") }};--sl-radius:{{ theme_opt("card_radius", 12) }}px;--sl-blur:{{ theme_opt("glass_blur", 14) }}px;--sl-hero-h:{{ theme_opt("hero_cover_height", "100vh") }};}{{ safe_html(theme_opt("custom_css", "")) }}</style>
+  {{ slot("head_end") }}
+</head>
+<body class="{% block body_class %}{% endblock %}{% if theme_opt("fixed_bg_backdrop", true) %} has-fixed-bg{% endif %}" data-pattern="{{ theme_opt("bg_pattern", "plain") }}" data-default-pattern="{{ theme_opt("bg_pattern", "plain") }}" data-start-date="{{ theme_opt("site_start_date", "2025-01-01") }}" data-sakura="{% if theme_opt("sakura_petals", true) %}1{% else %}0{% endif %}" data-mac-bar="{% if theme_opt("enable_code_mac_bar", true) %}1{% else %}0{% endif %}" data-lightbox="{% if theme_opt("enable_lightbox", true) %}1{% else %}0{% endif %}" data-typed="{% if theme_opt("hero_typed", true) %}1{% else %}0{% endif %}" data-t-loading="{{ t("home.loading", "Loading...") }}" data-t-load-more="{{ t("home.older_posts", "Older Posts") }}" data-t-no-more="{{ t("home.no_more", "You reached the end") }}" data-t-copy="{{ t("post.copy", "Copy") }}" data-t-copied="{{ t("post.copied", "Copied") }}" data-t-search-empty="{{ t("search.empty", "No matching articles found") }}" data-t-search-loading="{{ t("search.loading", "Searching...") }}" data-t-published="{{ t("home.published_on", "Published") }}" data-t-pinned="{{ t("home.pinned", "Pinned") }}" data-t-excerpt="{{ t("home.excerpt_badge", "Excerpt") }}" data-t-days="{{ t("home.stat_days_unit", "days") }}" data-t-uptime="{{ t("footer.uptime_prefix", "Uptime") }}">
+  <script>(function(){try{var p=localStorage.getItem('sl:pattern');if(p)document.body.setAttribute('data-pattern',p);}catch(e){}})();</script>
+  {% if theme_opt("fixed_bg_backdrop", true) %}
+  <div class="sl-page-bg{% if not theme_opt("hero_bg_image", "") %} fallback{% endif %}"{% if theme_opt("hero_bg_image", "") %} style="background-image:url('{{ theme_opt("hero_bg_image", "") }}')"{% endif %} aria-hidden="true"></div>
+  {% endif %}
+  <div class="read-progress" id="sl-read-progress" aria-hidden="true"></div>
+  <canvas id="sl-sakura-canvas" aria-hidden="true"></canvas>
+
+  <header class="site-header {% block header_class %}is-scrolled{% endblock %}" id="sl-header" data-style="{{ theme_opt("header_style", "capsule") }}">
+    <a class="site-branding sl-pill" href="/" data-pjax="true">
+      {% if theme_opt("brand_prefix", "") or theme_opt("brand_suffix", "") %}
+      <span class="brand-main"><span class="sl-brand-primary">{{ theme_opt("brand_prefix", "SAKURA") }}</span>{% if theme_opt("brand_connector", "") %}<span class="brand-no">{{ theme_opt("brand_connector", "") }}</span>{% endif %}<span class="sl-brand-secondary">{{ theme_opt("brand_suffix", "IRO") }}</span></span>
+      {% else %}
+      <span class="brand-main"><span class="sl-brand-primary">{{ site.title }}</span></span>
+      {% endif %}
+    </a>
+
+    <div class="nav-search-wrapper sl-pill" id="sl-nav-pill">
+      <div class="nav-swap-track" id="sl-nav-swap">
+        <nav class="main-nav" aria-label="Primary">
+          <ul class="nav-list">
+            {% for item in menu("primary") %}
+            <li class="nav-item{% if item.Children %} has-sub{% endif %}">
+              <a class="nav-link" href="{{ item.URL }}"{% if item.Target %} target="{{ item.Target }}"{% endif %}{% if item.Target != "_blank" and item.URL != "/admin/" %} data-pjax="true"{% endif %}>
+                <span>{{ item.Label }}</span>
+                {% if item.Children %}<svg class="ico-sm" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>{% endif %}
+              </a>
+              {% if item.Children %}
+              <ul class="sub-menu">
+                {% for child in item.Children %}
+                <li><a href="{{ child.URL }}"{% if child.Target %} target="{{ child.Target }}"{% endif %}{% if child.Target != "_blank" and child.URL != "/admin/" %} data-pjax="true"{% endif %}>{{ child.Label }}</a></li>
+                {% endfor %}
+              </ul>
+              {% endif %}
+            </li>
+            {% empty %}
+            <li class="nav-item"><a class="nav-link" href="/" data-pjax="true">{{ t("nav.home", "Home") }}</a></li>
+            <li class="nav-item"><a class="nav-link" href="/archives" data-pjax="true">{{ t("nav.archives", "Archives") }}</a></li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <div class="nav-article-title" id="sl-nav-article-title">{% block nav_article_title %}{% endblock %}</div>
+      </div>
+      <span class="nav-search-divider" aria-hidden="true"></span>
+      <button type="button" class="searchbox-btn" data-open-search aria-label="{{ t("nav.search", "Search") }}" title="{{ t("nav.search", "Search") }} (/)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      </button>
+    </div>
+
+    <div class="user-menu-wrapper sl-pill">
+      <a class="user-pill-btn" href="/admin/" rel="nofollow" aria-label="{{ t("nav.profile", "Dashboard") }}" title="{{ t("nav.profile", "Dashboard") }}">
+        {% if theme_opt("hero_avatar", "") %}
+        <img class="no-dim" src="{{ theme_opt("hero_avatar", "") }}" alt="{{ t("nav.profile", "Dashboard") }}" />
+        {% else %}
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+        {% endif %}
+      </a>
+      <button type="button" class="user-pill-btn mobile-toggle" id="sl-menu-open" aria-label="{{ t("nav.menu", "Menu") }}">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="sl-mobile-drawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer></div>
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <span class="drawer-title">{{ site.title }}</span>
+        <button type="button" class="hdr-btn" data-close-drawer aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <ul class="drawer-nav">
+        {% for item in menu("primary") %}
+        <li>
+          <a href="{{ item.URL }}"{% if item.Target %} target="{{ item.Target }}"{% endif %}{% if item.Target != "_blank" and item.URL != "/admin/" %} data-pjax="true"{% endif %}>{{ item.Label }}</a>
+          {% if item.Children %}
+          <ul class="drawer-sub">
+            {% for child in item.Children %}
+            <li><a href="{{ child.URL }}"{% if child.Target %} target="{{ child.Target }}"{% endif %}{% if child.Target != "_blank" and child.URL != "/admin/" %} data-pjax="true"{% endif %}>{{ child.Label }}</a></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </li>
+        {% empty %}
+        <li><a href="/" data-pjax="true">{{ t("nav.home", "Home") }}</a></li>
+        <li><a href="/archives" data-pjax="true">{{ t("nav.archives", "Archives") }}</a></li>
+        {% endfor %}
+        <li><a href="/admin/" rel="nofollow">{{ t("nav.admin", "Admin") }}</a></li>
+      </ul>
+    </aside>
+  </div>
+{% endif %}
+  <main id="pjax-container" data-page="{% block page_type %}inner{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+{% if not is_pjax %}
+  <footer class="site-footer" id="sl-footer">
+    <p class="footer-copy">Copyright © {{ site.title }}{% if theme_opt("site_start_date", "") %} · <span id="sl-uptime"></span>{% endif %}</p>
+    {% if theme_opt("icp_text", "") %}<p class="footer-icp">{{ theme_opt("icp_text", "") }}</p>{% endif %}
+    <div class="footer-divider" aria-hidden="true"></div>
+    {% if theme_opt("show_sakura_spin", true) %}
+    <div class="footer-sakura" aria-hidden="true">
+      <svg class="sakura-spin" viewBox="0 0 24 24"><path d="M12 2c1.8 2.2 2.4 4.9 1.6 7.2 2.3-1 5-.6 7.2 1.2-2 2.1-4.7 2.9-7.1 2.2 1.2 2.2 1.1 4.9-.5 7.4-2.2-1.7-3.3-4.3-2.9-6.8-2 1.5-4.7 1.8-7.3.6 1.3-2.5 3.6-4 6.1-4-1.8-1.8-2.6-4.4-1.7-7.1 2.6.9 4.5 2.9 5 5.4" fill="currentColor" stroke="none"/></svg>
+    </div>
+    {% endif %}
+    <p class="footer-text">{{ theme_opt("footer_text", "Crafted with Sakuralight-Pudding on PuddingCMS") }}</p>
+    <div class="footer-slot">{{ slot("footer_end") }}</div>
+  </footer>
+
+  <div class="floating-tools" aria-label="{{ t("tools.appearance", "Appearance") }}">
+    <button type="button" class="tool-btn back-top" id="sl-back-top" aria-label="{{ t("tools.back_top", "Back to top") }}" title="{{ t("tools.back_top", "Back to top") }}">
+      <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+    </button>
+    <button type="button" class="tool-btn" id="sl-skin-toggle" aria-label="{{ t("tools.appearance", "Appearance") }}" title="{{ t("tools.appearance", "Appearance") }}" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v4M10.5 11L5.5 21M13.5 11l5 10M7.5 16h9"/></svg>
+    </button>
+
+    <div class="sl-skin-panel" id="sl-skin-drawer" aria-hidden="true">
+      <div class="skin-panels">
+        <div class="skin-panel skin-fonts">
+          <button type="button" class="skin-tile" data-set-font="sans" title="{{ t("tools.font_sans", "Sans") }}">A</button>
+          <button type="button" class="skin-tile is-serif" data-set-font="serif" title="{{ t("tools.font_serif", "Serif") }}">B</button>
+        </div>
+        <div class="skin-panel skin-patterns">
+          <button type="button" class="skin-icon-tile" data-set-pattern="plain" title="{{ t("tools.pattern_plain", "Plain") }}"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+          <button type="button" class="skin-icon-tile" data-set-pattern="dots" title="{{ t("tools.pattern_dots", "Dots") }}"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3L20 9.2l-4 3.9.9 5.5L12 16l-4.9 2.6.9-5.5-4-3.9 5.4-.9L12 3z"/></svg></button>
+          <button type="button" class="skin-icon-tile" data-set-pattern="grid" title="{{ t("tools.pattern_grid", "Grid") }}"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg></button>
+          <button type="button" class="skin-icon-tile" data-set-pattern="paper" title="{{ t("tools.pattern_paper", "Paper") }}"><svg viewBox="0 0 24 24"><path d="M12 22c4-4 8-8 8-14a8 8 0 0 0-16 0c0 6 4 10 8 14zM12 8v10"/></svg></button>
+        </div>
+        <div class="skin-panel skin-modes">
+          <button type="button" class="skin-tile" data-set-mode="light" aria-label="Light mode"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button type="button" class="skin-tile" data-set-mode="dark" aria-label="Dark mode"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+        </div>
+      </div>
+      <div class="skin-footer-row">
+        <div class="swatch-row">
+          <button type="button" class="swatch" data-accent="#FF6B9D" style="--sw:#FF6B9D" aria-label="Sakura Pink"></button>
+          <button type="button" class="swatch" data-accent="#A4CDF6" style="--sw:#A4CDF6" aria-label="Ice Blue"></button>
+          <button type="button" class="swatch" data-accent="#9D58E2" style="--sw:#9D58E2" aria-label="Violet"></button>
+          <button type="button" class="swatch" data-accent="#FCCD00" style="--sw:#FCCD00" aria-label="Amber Gold"></button>
+          <button type="button" class="swatch" data-accent="#10B981" style="--sw:#10B981" aria-label="Mint Green"></button>
+        </div>
+        <label class="sakura-mini">
+          <span>{{ t("tools.sakura", "Sakura") }}</span>
+          <button type="button" class="switch-btn" id="sl-sakura-toggle" role="switch" aria-checked="true"><span></span></button>
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <div class="search-modal" id="sl-search-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ t("search.title", "Search") }}">
+    <div class="modal-backdrop" data-close-search></div>
+    <div class="search-dialog">
+      <div class="search-bar">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input type="search" id="sl-search-input" placeholder="{{ t("search.placeholder", "Type keywords to search...") }}" autocomplete="off" />
+        <button type="button" class="hdr-btn" data-close-search aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+      <div class="search-results" id="sl-search-results">
+        <p class="search-hint">{{ t("search.hint", "Press ESC to close") }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="sl-lightbox" aria-hidden="true" role="dialog" aria-modal="true">
+    <button type="button" class="lightbox-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <img id="sl-lightbox-img" class="no-dim" alt="" />
+  </div>
+
+  <script src="{{ asset("sakuralight-pudding.js") }}?v={{ theme.version }}" defer></script>
+  {% if theme_opt("custom_js", "") %}<script>{{ safe_html(theme_opt("custom_js", "")) }}</script>{% endif %}
+  {{ slot("body_end") }}
+</body>
+</html>
+{% endif %}
