@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Standalone flagship Pongo2 blog theme for **[PuddingCMS](https://github.com/<your-username>/PuddingCMS)**, maintained in a separate repository under the **GNU General Public License v3.0 (GPL-3.0)**.
+Standalone flagship Pongo2 blog theme for **[PuddingCMS](https://github.com/tangyuanpro/PuddingCMS)**, maintained in a separate repository under the **GNU General Public License v3.0 (GPL-3.0)**.
 
 ## Features
 

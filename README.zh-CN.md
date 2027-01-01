@@ -2,7 +2,7 @@
 
 [English](README.md) | 简体中文
 
-专为 **[PuddingCMS](https://github.com/<your-username>/PuddingCMS)** 打造的独立旗舰级 Pongo2 博客主题，在独立仓库中维护并以 **GNU General Public License v3.0 (GPL-3.0)** 协议开源。
+专为 **[PuddingCMS](https://github.com/tangyuanpro/PuddingCMS)** 打造的独立旗舰级 Pongo2 博客主题，在独立仓库中维护并以 **GNU General Public License v3.0 (GPL-3.0)** 协议开源。
 
 ## 特性
 
