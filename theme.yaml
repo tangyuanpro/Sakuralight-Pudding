@@ -71,10 +71,7 @@ settings_schema:
     type: image
     group: Hero
     default: ""
-    description: Circular avatar shown when centerpiece mode is avatar (also used on About & Memoir pages).
-    depends_on:
-      key: hero_center_mode
-      value: "avatar"
+    description: Circular avatar shown in avatar centerpiece mode, header user pill, About, Memoir, and post author fallback.
   - key: hero_cover_height
     label: Hero Cover Height
     type: select
@@ -203,11 +200,18 @@ settings_schema:
     type: color
     group: Appearance
     default: "#FF6B9D"
-  - key: default_dark
-    label: Default Dark Mode
-    type: boolean
+  - key: color_mode
+    label: Default Color Mode
+    type: select
     group: Appearance
-    default: false
+    default: "auto"
+    options:
+      - label: Follow System (Auto)
+        value: "auto"
+      - label: Light
+        value: "light"
+      - label: Dark
+        value: "dark"
   - key: bg_pattern
     label: Background Pattern
     type: select
@@ -288,7 +292,7 @@ settings_schema:
     type: repeater
     group: Featured
     default: []
-    description: Up to 3 curated cards shown in the START:DASH!! showcase row.
+    description: Curated showcase cards shown in the 2-column Bento grid (an odd final card spans full width).
     item_fields:
       - key: title
         label: Title
@@ -334,6 +338,12 @@ settings_schema:
     type: text
     group: Post & Reading
     default: "CC BY-NC-SA 4.0"
+  - key: author_bio
+    label: Author Bio Pill
+    type: text
+    group: Post & Reading
+    default: ""
+    description: Optional short author bio shown in the frosted article footer pill bar.
 
   # 5. Social & Donate
   - key: social_links

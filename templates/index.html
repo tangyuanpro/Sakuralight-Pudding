@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block body_class %}is-hero-page{% endblock %}
+{% block pjax_body_class %}is-hero-page{% endblock %}
 {% block header_class %}{% endblock %}
 {% block page_type %}home{% endblock %}
 {% block title %}{{ site.title }}{% if site.description %} — {{ site.description }}{% endif %}{% endblock %}
@@ -12,9 +13,9 @@
     {% if theme_opt("hero_style", "image") == "video" and theme_opt("hero_video_url", "") %}
     <video id="sl-hero-video" class="hero-video" src="{{ theme_opt("hero_video_url", "") }}"{% if theme_opt("hero_bg_image", "") %} poster="{{ theme_opt("hero_bg_image", "") }}"{% endif %} autoplay muted loop playsinline></video>
     {% elif theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "") %}
-    <div class="hero-bg" id="sl-hero-bg" data-random-api="{{ theme_opt("hero_random_api", "") }}" style="background-image:url('{{ theme_opt("hero_random_api", "") }}')"></div>
+    <div class="hero-bg" id="sl-hero-bg" data-random-api="{{ theme_opt("hero_random_api", "") }}"><img class="hero-bg-img no-dim" id="sl-hero-bg-img" src="{{ theme_opt("hero_random_api", "") }}" alt="" decoding="async" /></div>
     {% elif theme_opt("hero_bg_image", "") %}
-    <div class="hero-bg" style="background-image:url('{{ theme_opt("hero_bg_image", "") }}')"></div>
+    <div class="hero-bg"><img class="hero-bg-img no-dim" src="{{ theme_opt("hero_bg_image", "") }}" alt="" decoding="async" /></div>
     {% else %}
     <div class="hero-bg hero-fallback"></div>
     {% endif %}
@@ -22,7 +23,7 @@
   <div class="hero-overlay"></div>
 
   <div class="sl-hero-center">
-    {% if theme_opt("hero_center_mode", "avatar") == "avatar" %}
+    {% if theme_opt("hero_center_mode", "glitch") == "avatar" %}
     <div class="header-avatar-wrap">
       {% if theme_opt("hero_avatar", "") %}
       <img class="header-avatar no-dim" src="{{ theme_opt("hero_avatar", "") }}" alt="{{ theme_opt("hero_title", site.title) }}" />
@@ -35,7 +36,7 @@
     {% endif %}
 
     <div class="sl-hero-quote">
-      <p class="hero-subtitle"><span id="sl-typed" data-text="{{ theme_opt("hero_subtitle", site.description) }}">{{ theme_opt("hero_subtitle", site.description) }}</span>{% if theme_opt("hero_typed", true) %}<span class="typed-cursor" aria-hidden="true"></span>{% endif %}</p>
+      <p class="hero-subtitle"><span class="quote-mark" aria-hidden="true">“</span><span id="sl-typed" data-text="{{ theme_opt("hero_subtitle", site.description) }}">{{ theme_opt("hero_subtitle", site.description) }}</span>{% if theme_opt("hero_typed", true) %}<span class="typed-cursor" aria-hidden="true"></span>{% endif %}<span class="quote-mark" aria-hidden="true">”</span></p>
     </div>
 
     {% if theme_opt("social_links") or (theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "")) %}
@@ -45,13 +46,7 @@
       {% endif %}
       {% for s in theme_opt("social_links") %}
       <a class="social-tile" href="{{ s.url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ s.label }}" title="{{ s.label }}">
-        {% if s.icon == "github" %}<svg viewBox="0 0 24 24"><path d="M9 19c-4 1.3-4-2-6-2m12 4v-3.5a3 3 0 0 0-.8-2.3c2.8-.3 5.8-1.4 5.8-6.2a4.8 4.8 0 0 0-1.3-3.4 4.5 4.5 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.7 11.7 0 0 0-6.2 0C6.6 2.7 5.6 3 5.6 3a4.5 4.5 0 0 0-.1 3.3A4.8 4.8 0 0 0 4.2 9.7c0 4.8 3 5.9 5.8 6.2a3 3 0 0 0-.8 2.3V22"/></svg>
-        {% elif s.icon == "x" or s.icon == "twitter" %}<svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
-        {% elif s.icon == "mail" %}<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
-        {% elif s.icon == "rss" %}<svg viewBox="0 0 24 24"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
-        {% elif s.icon == "telegram" %}<svg viewBox="0 0 24 24"><path d="M22 3L2 11l7 3 3 7 10-18zM9 14l13-11"/></svg>
-        {% elif s.icon == "bili" %}<svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l3 4M16 3l-3 4M9 12v2M15 12v2"/></svg>
-        {% else %}<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>{% endif %}
+        {% include "partials/social-icons.html" %}
       </a>
       {% endfor %}
       {% if theme_opt("hero_style", "image") == "random_api" and theme_opt("hero_random_api", "") %}
@@ -88,13 +83,14 @@
   {% endif %}
 </section>
 
+<div class="sl-home-veil">
 <div id="content" class="site-content home-wrap">
   {% if theme_opt("show_stat_capsules", true) or theme_opt("featured_cards") %}
   <section class="sl-showcase">
-    <h1 class="sl-section-title">
+    <h2 class="sl-section-title">
       <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
       <span>{{ theme_opt("featured_title", t("home.display", "Display")) }}</span>
-    </h1>
+    </h2>
 
     {% if theme_opt("show_stat_capsules", true) %}
     {% with st=site_stats() %}
@@ -131,12 +127,19 @@
         <span class="cap-text"><small>{{ t("home.stat_posts_title", "Posts") }}</small><strong>{{ st.posts|default:0 }} {{ t("home.stat_posts_unit", "items") }}</strong></span>
       </a>
 
+      {% if plugin_active("comments") %}
+      <a class="stat-capsule" href="/archives" data-pjax="true">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-4 4V5a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2z"/></svg>
+        <span class="cap-text"><small>{{ t("home.stat_comments_title", "Comments") }}</small><strong>{{ plugin_data("comments.total")|default:0 }} {{ t("home.stat_comments_unit", "items") }}</strong></span>
+      </a>
+      {% endif %}
+
       {% if plugin_active("friend-links") %}
-        {% with lgs=plugin_data("links.groups") %}
-          {% if lgs %}
+        {% with lcnt=plugin_data("links.count") lgs=plugin_data("links.groups") %}
+          {% if lcnt or lgs %}
           <a class="stat-capsule medal-bronze" href="/pages/links" data-pjax="true">
             <svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l2.8-2.8a5 5 0 0 0-7.1-7.1L11 4.9M14 11a5 5 0 0 0-7.1 0l-2.8 2.8a5 5 0 0 0 7.1 7.1L13 19.1"/></svg>
-            <span class="cap-text"><small>{{ t("home.stat_links_title", "Links") }}</small><strong>{{ lgs|length }} {{ t("home.stat_links_unit", "groups") }}</strong></span>
+            <span class="cap-text"><small>{{ t("home.stat_links_title", "Links") }}</small><strong>{% if lcnt %}{{ lcnt }}{% else %}{{ lgs|length }}{% endif %} {{ t("home.stat_links_unit", "sites") }}</strong></span>
           </a>
           {% endif %}
         {% endwith %}
@@ -169,10 +172,10 @@
   {% endif %}
 
   <section class="discovery-section">
-    <h1 class="sl-section-title">
+    <h2 class="sl-section-title">
       <svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z"/></svg>
       <span>{{ t("home.article", "Article") }}</span>
-    </h1>
+    </h2>
 
     {% if posts %}
     <div class="sl-post-list" id="sl-post-list" data-layout="{{ theme_opt("card_layout", "v3") }}">
@@ -208,7 +211,7 @@
         <div class="sl-post-body">
           <h3 class="sl-post-title"><a href="/posts/{{ post.Slug }}" data-pjax="true">{{ post.Title }}</a></h3>
           {% if theme_opt("show_excerpt", true) and post.Excerpt %}
-          <p class="sl-post-excerpt"><span class="excerpt-badge">{{ t("home.excerpt_badge", "Excerpt") }}</span>{{ post.Excerpt }}</p>
+          <p class="sl-post-excerpt"><span class="excerpt-badge"><svg viewBox="0 0 24 24"><path d="M12 3l1.7 4.7L18.5 9.5l-4.8 1.8L12 16l-1.7-4.7L5.5 9.5l4.8-1.8L12 3z"/></svg>{{ t("home.excerpt_badge", "Excerpt") }}</span>{{ post.Excerpt }}</p>
           {% endif %}
           <a class="post-more-dots" href="/posts/{{ post.Slug }}" data-pjax="true" aria-label="{{ post.Title }}"><span></span><span></span><span></span></a>
         </div>
@@ -234,5 +237,6 @@
   </section>
 
   <div class="home-slot-zone">{{ slot("sidebar_end") }}</div>
+</div>
 </div>
 {% endblock %}

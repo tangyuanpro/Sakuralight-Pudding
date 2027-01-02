@@ -39,6 +39,17 @@
     </article>
     {% endfor %}
   </div>
+  {% if total_pages > 1 %}
+  <nav class="sl-pagination" aria-label="Pagination">
+    {% if page > 1 %}
+    <a class="page-pill" href="{{ pagination_base|default:request_path }}?page={{ page - 1 }}" data-pjax="true"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>{{ t("pagination.prev", "Previous") }}</a>
+    {% endif %}
+    <span class="page-pill is-info">{{ page }} / {{ total_pages }}</span>
+    {% if page < total_pages %}
+    <a class="page-pill" href="{{ pagination_base|default:request_path }}?page={{ page + 1 }}" data-pjax="true">{{ t("pagination.next", "Next") }}<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a>
+    {% endif %}
+  </nav>
+  {% endif %}
   {% else %}
   <div class="empty-card"><p>{{ t("memoir.empty", "No memoirs have been shared yet.") }}</p></div>
   {% endif %}

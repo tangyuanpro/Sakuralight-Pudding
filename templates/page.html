@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 
 {% block body_class %}{% if page_item.CoverURL %}is-hero-page{% endif %}{% endblock %}
+{% block pjax_body_class %}{% if page_item.CoverURL %}is-hero-page{% endif %}{% endblock %}
 {% block header_class %}{% if not page_item.CoverURL %}is-scrolled{% endif %}{% endblock %}
 {% block page_type %}page{% endblock %}
 {% block title %}{{ page_item.Title }} — {{ site.title }}{% endblock %}
@@ -22,12 +23,14 @@
 </header>
 {% endif %}
 
-<div class="page-wrap">
-  <article class="post-article single-col">
-    <div class="entry-content">
-      {{ render_content(page_item.ContentHTML) }}
-    </div>
-    <div class="slot-zone">{{ slot("post_after") }}</div>
-  </article>
+<div class="sl-article-veil">
+  <div class="page-wrap">
+    <article class="post-article single-col">
+      <div class="entry-content">
+        {{ render_content(page_item.ContentHTML) }}
+      </div>
+      <div class="slot-zone">{{ slot("post_after") }}</div>
+    </article>
+  </div>
 </div>
 {% endblock %}
